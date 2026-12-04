@@ -3,7 +3,7 @@
 **Candidate Name:** Smriti Singh
 **Institution & Roll Identifier:** Vellore Institute of Technology (23BAI11385)
 **GitHub Repository Link:** https://github.com/SmrSingh/yubi-bond-pricing-engine
-**Target Commit Hash:** 69296c8a5180ac430282965f39e48f7e6e70cff0
+**Target Commit Hash:** 0b08b59b211850ee17f2106c58bdeaacbf6b0be2
 
 ## 1. Problem Definition
 Price fixed-income instruments deterministically from term-sheet data: coupon schedules, day-count fractions, accrued interest, clean/dirty price, yield, risk measures, and the price elasticity of demand, with provable correctness on unseen inputs.
