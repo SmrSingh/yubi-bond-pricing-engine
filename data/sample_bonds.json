@@ -1,0 +1,10 @@
+[
+ {"id":"GOV-10Y","maturity":"2036-06-15","coupon_rate":0.0725,"frequency":2,"day_count":"30/360","yield":0.0710},
+ {"id":"CORP-5Y-ACT","maturity":"2031-03-31","coupon_rate":0.0950,"frequency":4,"day_count":"ACT/365F","yield":0.1025},
+ {"id":"ZERO-3Y","maturity":"2029-12-31","coupon_rate":0.0,"frequency":2,"day_count":"ACT/ACT","yield":0.0690},
+ {"id":"EOM-FEB","maturity":"2028-02-29","coupon_rate":0.08,"frequency":2,"day_count":"30E/360","yield":0.0800},
+ {"id":"MONTHLY-2Y","maturity":"2028-11-30","coupon_rate":0.11,"frequency":12,"day_count":"ACT/360","yield":0.1190},
+ {"id":"NEG-YIELD","maturity":"2030-09-15","coupon_rate":0.005,"frequency":1,"day_count":"ACT/ACT","yield":-0.004},
+ {"id":"LONG-30Y","maturity":"2056-01-15","coupon_rate":0.0450,"frequency":2,"day_count":"30/360","yield":0.0520},
+ {"id":"SHORT-STUB","maturity":"2027-01-10","coupon_rate":0.0900,"frequency":2,"day_count":"ACT/ACT","yield":0.0950}
+]
