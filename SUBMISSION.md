@@ -66,4 +66,4 @@ Tools: Anthropic Claude, for design, code, test generation, review and troublesh
 
 Flaw in AI-generated code: ACT/360, ACT/365F and ACT/ACT gave identical prices. Diagnosis (found by Claude when re-reading the code): every coupon was rate/f and accrued used only the actual-day ratio, so the 360/365 basis never applied. All 56 tests passed because none compared these conventions. Fix (by Claude): basis-dependent coupons and accrued, with tests for exact values.
 
-My checks: ran the build and tests in Docker on Windows; fixed a pip timeout with Claude's guidance; replaced an unreproduced 6,600 bonds/s claim with my own measurements.
+My checks: I built and tested the project in Docker, resolved a build timeout with Claude's guidance, replaced an unreproduced 6,600 bonds/s claim with my own benchmarks, and ran the day-count fix on a 183-day period: ACT/360 gave 4.0667 and ACT/365F 4.0110, matching 100 x 0.08 x 183 / basis.
