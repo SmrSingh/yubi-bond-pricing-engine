@@ -1,7 +1,7 @@
 # Problem 1 – High-Precision Bond Pricing Engine
 
-**Candidate Name:** [YOUR FULL NAME]
-**Institution & Roll Identifier:** [COLLEGE | ROLL NUMBER]
+**Candidate Name:** Smriti Singh
+**Institution & Roll Identifier:** Vellore Institute of Technology (23BAI11385)
 **GitHub Repository Link:** [URL]
 **Target Commit Hash:** [FULL SHA]
 
@@ -45,24 +45,23 @@ Edge cases: leap day and Feb-29 maturity, month-end rolls, 30/360 end-of-Februar
 Concurrency: no shared mutable state, so bonds can be priced in parallel safely.
 
 ## 6. Empirical Benchmarks
-Environment: Python 3.12.3, x86_64 sandbox, single core, 20,000 seeded (seed 42) synthetic out-of-sample bonds (random coupon 0–14%, frequency, day count, tenor 60 days–30 years, yields −0.5% to 18%).
+Environment: Python 3.12.3 in Docker Desktop on a Windows laptop (x86_64), single-threaded, 20,000 seeded (seed 42) synthetic out-of-sample bonds (about half zero-coupon, the rest 1–14%; random frequency and day count; tenor 60 days to about 30 years; yields −0.5% to 18%).
 
 | Operation | p50 | p95 | p99 |
 |---|---|---|---|
-| Plan + price | 46 µs | 298 µs | 435 µs |
-| Yield solve | 31 µs | 226 µs | 335 µs |
+| Plan + price | 111 µs | 738 µs | 1280 µs |
+| Yield solve | 86 µs | 650 µs | 1146 µs |
 
-Throughput: about 6,600 bonds/s (price + yield solve) per core. Max round-trip error 1.4e-12. Tail latency is driven by long-tenor, monthly-pay bonds with hundreds of cash flows.
+Throughput: about 2,500 bonds/s (price + yield solve), single-threaded. Max round-trip error 1.4e-12. Tail latency is expected to come mainly from long-tenor, monthly-pay bonds with hundreds of cash flows.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 - Float vs Decimal: speed over bit-exact arithmetic; parity verified against Decimal.
 - No business-day or holiday calendars; stubs treated as regular periods (documented; a calendar interface is the next extension).
-- At 10× (about 66k bonds/s needed): the bottleneck is Python per-cash-flow loops and schedule rebuilds. Remediation: cache plans per (maturity, frequency, day count, settle), vectorize with NumPy across bonds, shard across processes, or move the hot path to Rust.
+- At 10× (about 25k bonds/s needed): the bottleneck is Python per-cash-flow loops and schedule rebuilds. Remediation: cache plans per (maturity, frequency, day count, settle), vectorize with NumPy across bonds, shard across processes, or move the hot path to Rust.
 - Market-data ingestion is out of scope; yields are inputs.
 
 ## 8. AI Assistance Audit Log
-Tools: Anthropic Claude (design, code and test generation); all output was run and reviewed by me.
 
-Flawed output: the AI's Hypothesis test asserted Macaulay > modified duration for any y ≥ 0. Hypothesis found y = 1e-150, where Macaulay/(1+y/f) rounds to the same float, so the strict inequality fails. Diagnosis: the test encoded a mathematical identity too strictly for floating point. Fix: assert ≥ for y ≥ 0 and ≤ for y < 0 (modified = Macaulay/(1+y/f)).
 
-[ADD YOUR OWN: at least one bug or wrong assumption you personally found while reviewing the AI's work.]
+Tools:Anthropic Claude, used for design, code and test generation, and for troubleshooting.
+My verification (with Claude's guidance): I built and ran the project in Docker on Windows (56 tests passed). The build first failed on a pip download timeout, fixed by adding a longer timeout and retries to the Dockerfile. My benchmark runs gave about 2,500 bonds/s, well below the previously reported 6,600, so I replaced the figures with ones measured on my laptop. I also checked that the Decimal parity claim has a corresponding test. I also ran a premium/par/discount check on a 5-year 8% bond: 104.16 at a 7% yield, 100.00 at 8% and 96.04 at 9%, consistent with bond pricing theory.
