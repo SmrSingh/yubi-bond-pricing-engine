@@ -55,7 +55,8 @@ def test_convexity_and_duration_positive(bs, y):
 
 
 @pytest.mark.parametrize("freq", [1, 2, 4, 12])
-@pytest.mark.parametrize("dc", list(DayCount))
+@pytest.mark.parametrize("dc", [DayCount.D30_360_US, DayCount.D30E_360,
+                                DayCount.ACT_ACT])
 def test_par_bond_on_coupon_date(freq, dc):
     """yield == coupon on a coupon date  =>  clean == 100, accrued == 0."""
     b = Bond(date(2030, 6, 15), 0.0725, freq, dc)
@@ -77,8 +78,8 @@ def test_zero_coupon_closed_form():
 def test_cashflow_sum_matches_term_sheet():
     b = Bond(date(2031, 3, 31), 0.095, 4, DayCount.ACT_365F)
     plan = build_plan(b, SETTLE)
-    n = len(plan.flows)
-    assert sum(plan.flows) == pytest.approx(n * 100 * 0.095 / 4 + 100.0, abs=1e-9)
+    days = (b.maturity - plan.prev).days
+    assert sum(plan.flows) == pytest.approx(100 * 0.095 * days / 365 + 100.0, abs=1e-9)
     assert plan.dates[-1] == b.maturity
 
 

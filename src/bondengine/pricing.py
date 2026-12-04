@@ -4,7 +4,10 @@ Convention (documented, tested):
   * Street/ICMA-style yield with the bond's compounding frequency f.
   * w = 1 - elapsed, elapsed = DC(prev, settle) / DC(prev, next); the k-th
     remaining cash flow is discounted at (1 + y/f) ** (w + k).
-  * Accrued = coupon_per_period * elapsed; clean = dirty - accrued.
+  * 30/360, 30E/360, ACT/ACT: each coupon = rate / f; accrued = coupon * elapsed.
+  * ACT/360, ACT/365F: each coupon = rate * actual days in its period / basis;
+    accrued = rate * actual days since prev / basis.
+  * clean = dirty - accrued.
   * Settlement ON a coupon date: that coupon belongs to the seller (ex-coupon),
     so elapsed = 0 and accrued = 0.
   * Stub periods are treated as regular periods anchored backward from maturity.
@@ -14,6 +17,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, ROUND_HALF_EVEN
 from .bond import Bond
+from .daycount import DayCount
 from .schedule import surrounding_dates
 
 
@@ -46,9 +50,15 @@ def build_plan(bond: Bond, settle: date) -> CashflowPlan:
     c = bond.face * bond.coupon_rate / bond.frequency
     n = len(dates)
     times = tuple(w + k for k in range(n))
+    accrued = c * elapsed
     flows = [c] * n
+    if dc in (DayCount.ACT_360, DayCount.ACT_365F):
+        annual = bond.face * bond.coupon_rate
+        starts = (prev,) + dates[:-1]
+        flows = [annual * dc.yearfrac(a, b) for a, b in zip(starts, dates)]
+        accrued = annual * dc.yearfrac(prev, settle)
     flows[-1] += bond.redemption * bond.face / 100.0
-    return CashflowPlan(bond.frequency, times, tuple(flows), c * elapsed,
+    return CashflowPlan(bond.frequency, times, tuple(flows), accrued,
                         prev, nxt, dates)
 
 

@@ -25,7 +25,7 @@ docker build -t yubi-bond-engine .
 docker run --rm yubi-bond-engine
 ```
 
-This runs the 56 tests, prices the sample bonds, fits the demo elasticity model and runs the benchmark. On Linux or macOS, `make run` does the same build and run.
+This runs the tests, prices the sample bonds, fits the demo elasticity model and runs the benchmark. On Linux or macOS, `make run` does the same build and run.
 
 Without Docker (Python 3.12):
 
@@ -102,9 +102,11 @@ For `n` remaining cash flows `CF_k` (k = 0 to n-1), annual yield `y` and `f` cou
 
 ```
 elapsed = days(previous coupon, settlement) / days(previous coupon, next coupon)
+          (sets the discounting exponent)
 w       = 1 - elapsed
 dirty   = sum of CF_k / (1 + y/f) ^ (w + k)
-accrued = (annual coupon / f) * elapsed
+accrued = (annual coupon / f) * elapsed          30/360, 30E/360, ACT/ACT
+        = annual coupon * actual days / basis    ACT/360, ACT/365F
 clean   = dirty - accrued
 ```
 
@@ -112,8 +114,8 @@ clean   = dirty - accrued
 
 ## Assumptions and limitations
 
-- **Day counts affect only the elapsed fraction of the current coupon period.** Every regular coupon is `rate / f`. As a result, ACT/360, ACT/365F and ACT/ACT give identical prices and accrued interest in this engine. Market conventions that accrue on a 360 or 365 day year will give different figures.
-- ISDA ACT/ACT year fractions are available through `DayCount.yearfrac`, but the pricing functions do not use them.
+- Under 30/360, 30E/360 and ACT/ACT every regular coupon is `rate / f`. Under ACT/360 and ACT/365F each coupon is `rate * actual days / basis`.
+- ACT/ACT accrues within the coupon period; the ISDA year-split fraction (`DayCount.yearfrac`) is not used for ACT/ACT pricing.
 - No business-day adjustment or holiday calendars.
 - Stub periods are treated as regular periods, anchored backward from maturity.
 - On a coupon date, that coupon belongs to the seller, so accrued interest is zero.
@@ -122,25 +124,20 @@ clean   = dirty - accrued
 
 ## Testing
 
-The 56 tests include property-based tests (Hypothesis) and cover:
+The tests include property-based tests (Hypothesis) and cover:
 
 - price to yield to price round trips
 - price falling as yield rises
 - par and zero-coupon cases
+- published Excel PRICE and YIELD examples
+- threaded results matching serial results
 - DV01 against a finite difference
 - discounting against a 50-digit `Decimal` recomputation
 - month-end, leap-year, negative-yield and invalid-input cases
 
 ## Performance
 
-Measured in Docker Desktop on a Windows laptop (x86_64), Python 3.12.3, single-threaded, on 20,000 seeded synthetic bonds:
-
-| Operation | p50 | p95 | p99 |
-|---|---|---|---|
-| Plan + price | 111 µs | 738 µs | 1280 µs |
-| Yield solve | 86 µs | 650 µs | 1146 µs |
-
-Throughput was about 2,500 bonds per second (price plus yield solve). Results vary by machine.
+See section 6 of [SUBMISSION.md](SUBMISSION.md) for measured figures and the test environment.
 
 ## Project layout
 
